@@ -52,8 +52,8 @@ export function Login() {
         <Card className="w-full max-w-md rounded-xl">
           <CardHeader className="text-center pt-6">
 
-            <CardTitle className="text-2xl font-bold">Fazer login</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-2xl font-bold text-gray-800">Fazer login</CardTitle>
+            <CardDescription className="text-gray-600">
               Entre na sua conta para continuar
             </CardDescription>
 
@@ -74,7 +74,7 @@ export function Login() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="pl-10"
+                    className="pl-10 placeholder:text-gray-400"
                   />
                 </div>
               </div>
@@ -92,7 +92,7 @@ export function Login() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="pr-10 pl-10"
+                    className="pl-10 placeholder:text-gray-400"
                   />
                   <button
                     type="button"
@@ -115,12 +115,12 @@ export function Login() {
                   />
                   <span className="text-sm text-gray-700">Lembrar-me</span>
                 </label>
-                <Link to="#" className="text-sm text-primary-light font-medium">Recuperar senha</Link>
+                <Link to="#" className="text-sm text-brand-base hover:text-brand-dark font-medium">Recuperar senha</Link>
               </div>
 
               <Button
                 type="submit"
-                className="w-full bg-primary text-primary-foreground font-semibold rounded-lg py-2"
+                className="w-full bg-brand-base hover:bg-brand-dark text-primary-foreground font-semibold rounded-lg py-2"
                 disabled={loading}
               >
                 {loading ? "Entrando..." : "Entrar"}
@@ -135,7 +135,7 @@ export function Login() {
 
             <div className="text-center space-y-4">
               <p className="text-sm text-gray-600">Ainda não tem uma conta?</p>
-              <Button variant="outline" className="w-full rounded-lg border-2 border-gray-300 text-gray-700 font-semibold hover:bg-gray-50" asChild>
+              <Button className="w-full rounded-lg border-2 border-gray-300 text-gray-700 font-semibold bg-[hsl(var(--white))] hover:bg-gray-200" asChild>
                 <Link to="/signup" className="inline-flex items-center justify-center gap-2">
                   <UserPlus2 className="w-4 h-4" />
                   Criar conta

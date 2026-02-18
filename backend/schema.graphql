@@ -5,6 +5,7 @@
 
 type CategoryModel {
   createdAt: DateTimeISO!
+  description: String
   id: ID!
   name: String!
   updatedAt: DateTimeISO!
@@ -12,6 +13,7 @@ type CategoryModel {
 }
 
 input CreateCategoryInput {
+  description: String
   name: String!
 }
 
@@ -104,6 +106,7 @@ enum TransactionType {
 }
 
 input UpdateCategoryInput {
+  description: String
   name: String
 }
 

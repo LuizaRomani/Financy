@@ -1,16 +1,28 @@
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useAuthStore } from "../stores/auth"
-import logoIcon from "@/assets/logo-icon.svg"
+import logo from "@/assets/logo.svg"
 import { Button } from "./ui/button"
-import { Lightbulb, LogOut, Users } from "lucide-react"
+import { LogOut } from "lucide-react"
 import { Avatar, AvatarFallback } from "./ui/avatar"
 
 export function Header() {
   const { user, logout, isAuthenticated } = useAuthStore()
   const location = useLocation()
   const navigate = useNavigate()
-  const isIdeasPage = location.pathname === "/"
-  const isMembersPage = location.pathname === "/members"
+
+  const getInitials = (name?: string | null) => {
+    if (!name) return ""
+    const parts = name.trim().split(/\s+/)
+    const first = parts[0]?.charAt(0)
+    const second = parts[1]?.charAt(0)
+    return (first + (second || "")).toUpperCase()
+  }
+
+  const navItems = [
+    { label: "Dashboard", path: "/" },
+    { label: "Transações", path: "/transactions" },
+    { label: "Categorias", path: "/categories" },
+  ]
 
   const handleLogout = () => {
     logout()
@@ -18,54 +30,55 @@ export function Header() {
   }
 
   return (
-    <div className="w-full px-16 pt-6">
+    <header className="w-full bg-white shadow-sm">
       {isAuthenticated && (
-        <div className="flex justify-between w-full">
-          <div className="min-w-48">
-            <img src={logoIcon} />
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-8">
+          {/* Logo on the left */}
+          <div className="flex min-w-[180px] items-center">
+            <img src={logo} alt="Financy" className="h-8 w-auto" />
           </div>
-          <div className="flex items-center gap-4">
-            <Link to="/">
-              <Button
-                size="sm"
-                className="gap-2"
-                variant={isIdeasPage ? "default" : "ghost"}
-              >
-                <Lightbulb className="h-4 w-4" />
-                Ideais
-              </Button>
-            </Link>
-            <Link to="/members">
-              <Button
-                size="sm"
-                className="gap-2"
-                variant={isMembersPage ? "default" : "ghost"}
-              >
-                <Users className="h-4 w-4" />
-                Membros
-              </Button>
-            </Link>
-          </div>
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-2">
-              <Avatar>
-                <AvatarFallback className="bg-zinc-950 text-primary-foreground">
-                  {user?.name?.charAt(0)}
+
+          {/* Center navigation */}
+          <nav className="flex items-center justify-center gap-10 text-sm font-medium text-gray-500">
+            {navItems.map((item) => {
+              const isActive =
+                item.path === "/"
+                  ? location.pathname === "/"
+                  : location.pathname.startsWith(item.path)
+
+              return (
+                <Link
+                  key={item.path}
+                  to={item.path}
+                  className={`relative transition-colors ${
+                    isActive ? "text-primary" : "hover:text-gray-700"
+                  }`}
+                >
+                  {item.label}
+                  {isActive && (
+                    <span className="absolute -bottom-2 left-0 h-0.5 w-full rounded-full" />
+                  )}
+                </Link>
+              )
+            })}
+          </nav>
+
+          {/* Profile on the right */}
+          <div className="flex min-w-[200px] items-center justify-end gap-4">
+            <button
+              type="button"
+              className="flex items-center gap-3 rounded-2xl px-3 py-1 text-left "
+              onClick={() => navigate("/profile")}
+            >
+              <Avatar className="h-12 w-12">
+                <AvatarFallback className="bg-gray-300 text-lg font-semibold text-gray-800">
+                  {getInitials(user?.name)}
                 </AvatarFallback>
               </Avatar>
-              <div className="flex flex-col">
-                <span className="text-sm font-medium">{user?.name}</span>
-                <span className="text-xs text-muted-foreground">
-                  {user?.email}
-                </span>
-              </div>
-            </div>
-            <Button variant="ghost" size="icon" onClick={handleLogout}>
-              <LogOut className="w-5 h-5" />
-            </Button>
+            </button>
           </div>
         </div>
       )}
-    </div>
+    </header>
   )
 }

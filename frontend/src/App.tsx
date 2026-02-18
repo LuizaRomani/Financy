@@ -2,7 +2,10 @@ import { Navigate, Route, Routes } from "react-router-dom"
 import { Layout } from "@/components/Layout"
 import { Login } from "./pages/Auth/Login"
 import { Signup } from "./pages/Auth/Signup"
-import { IdeasPage } from "./pages/Ideias"
+import { IdeasPage } from "./pages/Dashboard"
+import { TransactionsPage } from "./pages/Transactions"
+import { CategoriesPage } from "./pages/Categories"
+import { ProfilePage } from "./pages/Profile"
 import { useAuthStore } from "./stores/auth"
 import { Members } from "./pages/Members"
 
@@ -44,11 +47,36 @@ function App() {
             </ProtectedRoute>
           }
         />
+        {/* Placeholder routes for future pages */}
+        <Route
+          path="/transactions"
+          element={
+            <ProtectedRoute>
+              <TransactionsPage />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/categories"
+          element={
+            <ProtectedRoute>
+              <CategoriesPage />
+            </ProtectedRoute>
+          }
+        />
         <Route
           path="/members"
           element={
             <ProtectedRoute>
               <Members />
+            </ProtectedRoute>
+          }
+        />
+        <Route
+          path="/profile"
+          element={
+            <ProtectedRoute>
+              <ProfilePage />
             </ProtectedRoute>
           }
         />

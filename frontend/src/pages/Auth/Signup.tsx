@@ -13,7 +13,7 @@ import logo from "@/assets/logo.svg"
 import { Link } from "react-router-dom"
 import { useAuthStore } from "@/stores/auth"
 import { toast } from "sonner"
-import { Mail, User2, LockIcon, Eye, EyeClosed, LogIn, LogInIcon } from "lucide-react"
+import { Mail, User2, LockIcon, Eye, EyeClosed, LogInIcon } from "lucide-react"
 
 export function Signup() {
   const [name, setName] = useState("")
@@ -54,8 +54,8 @@ export function Signup() {
         <Card className="w-full max-w-md rounded-xl">
           <CardHeader className="text-center pt-6">
 
-            <CardTitle className="text-2xl font-bold">Criar conta</CardTitle>
-            <CardDescription>
+            <CardTitle className="text-2xl font-bold  text-gray-800">Criar conta</CardTitle>
+            <CardDescription className="text-gray-600">
               Comece a controlar suas finanças ainda hoje
             </CardDescription>
 
@@ -75,7 +75,7 @@ export function Signup() {
                     value={name}
                     onChange={(e) => setName(e.target.value)}
                     required
-                    className="pl-10"
+                    className="pl-10 placeholder:text-gray-400"
                   />
                 </div>
               </div>
@@ -93,7 +93,7 @@ export function Signup() {
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
                     required
-                    className="pl-10"
+                    className="pl-10 placeholder:text-gray-400"
                   />
                 </div>
               </div>
@@ -111,7 +111,7 @@ export function Signup() {
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     required
-                    className="pl-10"
+                    className="pl-10 placeholder:text-gray-400"
                   />
                   <button
                     type="button"
@@ -130,7 +130,7 @@ export function Signup() {
 
               <Button
                 type="submit"
-                className="w-full bg-primary text-primary-foreground font-semibold rounded-lg py-2"
+                className="w-full bg-[hsl(var(--brand-base))] hover:bg-[hsl(var(--brand-dark))] text-primary-foreground font-semibold rounded-lg py-2"
                 disabled={loading}
               >
                 {loading ? "Cadastrando..." : "Cadastrar"}
@@ -145,7 +145,7 @@ export function Signup() {
 
             <div className="text-center space-y-4">
               <p className="text-sm text-gray-600">Já tem uma conta?</p>
-              <Button variant="outline" className="w-full rounded-lg border-2 border-gray-300 text-gray-700 font-semibold hover:bg-gray-50" asChild>
+              <Button className="w-full rounded-lg border-2 border-gray-300 text-gray-700 font-semibold bg-[hsl(var(--white))] hover:bg-gray-200" asChild>
                 <Link to="/login" className="inline-flex items-center justify-center gap-2">
                   <LogInIcon className="w-4 h-4" />
                   Fazer login
