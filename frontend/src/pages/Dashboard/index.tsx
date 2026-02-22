@@ -1,5 +1,6 @@
 import { Page } from "../../components/Page"
 import { Button } from "../../components/ui/button"
+import { Link } from "react-router-dom"
 import { Wallet, CircleArrowUp, CircleArrowDown, ChevronRight } from "lucide-react"
 
 export function IdeasPage() {
@@ -33,7 +34,7 @@ export function IdeasPage() {
           </div>
 
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
-          <div className="relative">
+            <div className="relative">
               <span className="absolute inset-y-0 left flex items-center text-red-base">
                 <CircleArrowDown className="w-5" />
               </span>
@@ -50,13 +51,15 @@ export function IdeasPage() {
           {/* Recent transactions */}
           <div className="rounded-xl border border-gray-200 bg-white p-0 shadow-sm">
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-              <h2 className="text-sm font-semibold text-gray-500">
+              <h2 className="text-sm text-gray-500">
                 TRANSAÇÕES RECENTES
               </h2>
 
-              <button className="text-xs font-medium text-brand-base hover:brand-dark">
-                Ver todas
-                <ChevronRight className="w-4 text-brand-base" />
+              <button className="text-xs font-medium text-brand-base hover:underline">
+                <Link to="/transactions" className="inline-flex items-center justify-center gap-2">
+                  Ver todas
+                  <ChevronRight className="w-4 text-brand-base" />
+                </Link>
               </button>
             </div>
 
@@ -143,12 +146,14 @@ export function IdeasPage() {
           {/* Categories summary */}
           <div className="rounded-xl border border-gray-200 bg-white p-0 shadow-sm">
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
-              <h2 className="text-sm font-semibold text-gray-800">
+              <h2 className="text-sm text-gray-500">
                 CATEGORIAS
               </h2>
               <button className="text-xs font-medium text-brand-base hover:underline">
-                Gerenciar
-                <ChevronRight className="w-4 text-brand-base" />
+                <Link to="/categories" className="inline-flex items-center justify-center gap-2">
+                  Gerenciar
+                  <ChevronRight className="w-4 text-brand-base" />
+                </Link>
               </button>
             </div>
 

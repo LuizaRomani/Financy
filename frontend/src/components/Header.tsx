@@ -1,8 +1,6 @@
 import { Link, useLocation, useNavigate } from "react-router-dom"
 import { useAuthStore } from "../stores/auth"
 import logo from "@/assets/logo.svg"
-import { Button } from "./ui/button"
-import { LogOut } from "lucide-react"
 import { Avatar, AvatarFallback } from "./ui/avatar"
 
 export function Header() {

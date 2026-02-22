@@ -12,13 +12,13 @@ export function TransactionsPage() {
             Gerencie todas as suas transações financeiras
           </p>
         </div>
-        <Button className="bg-emerald-600 hover:bg-emerald-700 text-white rounded-lg px-4">
+        <Button className="text-white rounded-lg px-4 hover:bg-brand-dark">
           + Nova transação
         </Button>
       </div>
 
       {/* Filtros */}
-      <div className="mb-8 grid gap-4 md:grid-cols-[2fr,1fr,1fr,1fr]">
+      <div className="mb-8 grid gap-4 md:grid-cols-[2fr,1fr,1fr,1fr] bg-white p-6 rounded-lg border border-gray-200">
         <div>
           <label className="mb-1 block text-xs font-medium text-gray-600">
             Buscar
@@ -80,7 +80,7 @@ export function TransactionsPage() {
       {/* Tabela */}
       <div className="overflow-hidden rounded-xl border border-gray-200">
         <table className="min-w-full divide-y divide-gray-200 text-sm">
-          <thead className="bg-gray-50">
+          <thead className="bg-white">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
                 DESCRIÇÃO
@@ -97,7 +97,7 @@ export function TransactionsPage() {
               <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">
                 VALOR
               </th>
-              <th className="px-4 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
+              <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">
                 AÇÕES
               </th>
             </tr>
@@ -214,10 +214,8 @@ export function TransactionsPage() {
             ))}
           </tbody>
         </table>
-      </div>
 
-      {/* Pagination */}
-      <div className="mt-4 flex items-center justify-between text-xs text-gray-500">
+        <div className="mt-4 flex items-center justify-between text-xs text-gray-500 bg-white px-4 py-3">
         <span>1 a 10 | 27 resultados</span>
         <div className="flex items-center gap-1">
           <button className="h-7 w-7 rounded border border-gray-200 text-gray-500 hover:bg-gray-50">
@@ -237,6 +235,10 @@ export function TransactionsPage() {
           </button>
         </div>
       </div>
+      </div>
+
+      {/* Pagination */}
+      
     </Page>
   )
 }

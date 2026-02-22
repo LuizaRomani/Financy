@@ -135,7 +135,7 @@ export function Login() {
 
             <div className="text-center space-y-4">
               <p className="text-sm text-gray-600">Ainda não tem uma conta?</p>
-              <Button className="w-full rounded-lg border-2 border-gray-300 text-gray-700 font-semibold bg-[hsl(var(--white))] hover:bg-gray-200" asChild>
+              <Button className="w-full rounded-lg border border-gray-300 text-gray-700 font-semibold bg-white hover:bg-gray-200" asChild>
                 <Link to="/signup" className="inline-flex items-center justify-center gap-2">
                   <UserPlus2 className="w-4 h-4" />
                   Criar conta

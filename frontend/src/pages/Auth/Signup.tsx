@@ -125,7 +125,7 @@ export function Signup() {
               </div>
 
               <div className="flex items-center justify-between">
-                <span className="text-sm text-gray-500">A senha deve ter no mínimo 8 caracteres</span>
+                <span className="text-xs text-gray-500">A senha deve ter no mínimo 8 caracteres</span>
               </div>
 
               <Button
@@ -145,7 +145,7 @@ export function Signup() {
 
             <div className="text-center space-y-4">
               <p className="text-sm text-gray-600">Já tem uma conta?</p>
-              <Button className="w-full rounded-lg border-2 border-gray-300 text-gray-700 font-semibold bg-[hsl(var(--white))] hover:bg-gray-200" asChild>
+              <Button className="w-full rounded-lg border border-gray-300 text-gray-700 font-semibold bg-white hover:bg-gray-200" asChild>
                 <Link to="/login" className="inline-flex items-center justify-center gap-2">
                   <LogInIcon className="w-4 h-4" />
                   Fazer login
