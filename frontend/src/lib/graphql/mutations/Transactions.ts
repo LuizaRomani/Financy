@@ -8,6 +8,7 @@ export const CREATE_TRANSACTION = gql`
       type
       description
       categoryId
+      date
       createdAt
       updatedAt
     }
@@ -22,6 +23,7 @@ export const UPDATE_TRANSACTION = gql`
       type
       description
       categoryId
+      date
       updatedAt
     }
   }

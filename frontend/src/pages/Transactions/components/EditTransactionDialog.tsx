@@ -26,6 +26,7 @@ export function EditTransactionDialog({ open, onOpenChange, transaction, onUpdat
   const [amount, setAmount] = useState(0)
   const [type, setType] = useState<"INCOME" | "EXPENSE">("EXPENSE")
   const [categoryId, setCategoryId] = useState<string>("")
+  const [date, setDate] = useState<string>(new Date().toISOString().slice(0, 10))
 
   useEffect(() => {
     if (transaction) {
@@ -33,6 +34,7 @@ export function EditTransactionDialog({ open, onOpenChange, transaction, onUpdat
       setAmount(transaction.amount || 0)
       setType(transaction.type || "EXPENSE")
       setCategoryId(transaction.categoryId || "")
+      setDate(transaction.date ? new Date(transaction.date).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10))
     }
   }, [transaction])
 
@@ -57,6 +59,7 @@ export function EditTransactionDialog({ open, onOpenChange, transaction, onUpdat
           amount: Number(amount),
           type,
           description: description.trim() || null,
+          date: date ? new Date(date).toISOString() : null,
           categoryId,
         },
       },
@@ -111,6 +114,10 @@ export function EditTransactionDialog({ open, onOpenChange, transaction, onUpdat
                 ))}
               </select>
             </div>
+          </div>
+          <div>
+            <Label>Data</Label>
+            <Input type="date" value={date} onChange={(e) => setDate(e.target.value)} />
           </div>
         </div>
 

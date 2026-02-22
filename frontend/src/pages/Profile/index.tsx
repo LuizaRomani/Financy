@@ -7,6 +7,8 @@ import { Label } from "@/components/ui/label"
 import { Avatar, AvatarFallback } from "@/components/ui/avatar"
 import { Mail, User, LogOut } from "lucide-react"
 import { toast } from "sonner"
+import { useMutation } from "@apollo/client/react"
+import { UPDATE_USER } from "@/lib/graphql/mutations/Members"
 
 export function ProfilePage() {
   const { user, logout } = useAuthStore()
@@ -18,9 +20,22 @@ export function ProfilePage() {
 
   const handleSave = (event: React.FormEvent) => {
     event.preventDefault()
-    // No backend update yet – just confirm visually
-    toast.success("Alterações salvas com sucesso!")
+    if (!user) return toast.error('Usuário não autenticado')
+
+    updateUser({ variables: { id: user.id, data: { name: name.trim() } } }).catch((err) => {
+      console.error(err)
+      toast.error('Erro ao salvar alterações')
+    })
   }
+
+  const [updateUser] = useMutation(UPDATE_USER, {
+    onCompleted: (res: any) => {
+      const updated = res.updateUser
+      // update auth store
+      useAuthStore.setState({ user: { ...useAuthStore.getState().user, name: updated.name, updatedAt: updated.updatedAt } })
+      toast.success('Alterações salvas com sucesso!')
+    },
+  })
 
   const handleLogout = () => {
     logout()

@@ -24,6 +24,7 @@ input CreateCategoryInput {
 input CreateTransactionInput {
   amount: Float!
   categoryId: String!
+  date: DateTimeISO
   description: String
   type: TransactionType!
 }
@@ -96,6 +97,7 @@ type TransactionModel {
   amount: Float!
   categoryId: String!
   createdAt: DateTimeISO!
+  date: DateTimeISO!
   description: String
   id: ID!
   type: TransactionType!
@@ -119,6 +121,7 @@ input UpdateCategoryInput {
 input UpdateTransactionInput {
   amount: Float
   categoryId: String
+  date: DateTimeISO
   description: String
   type: TransactionType
 }

@@ -2,8 +2,75 @@ import { Page } from "../../components/Page"
 import { Button } from "../../components/ui/button"
 import { Link } from "react-router-dom"
 import { Wallet, CircleArrowUp, CircleArrowDown, ChevronRight } from "lucide-react"
+import { useQuery } from "@apollo/client/react"
+import { LIST_TRANSACTIONS } from "../../lib/graphql/queries/Transactions"
+import { LIST_CATEGORIES } from "../../lib/graphql/queries/Categories"
+import { useMemo } from "react"
 
 export function IdeasPage() {
+  const { data: txData } = useQuery<any>(LIST_TRANSACTIONS)
+  const { data: catData } = useQuery<any>(LIST_CATEGORIES)
+
+  const transactions = txData?.listTransactions || []
+  const categories = catData?.listCategories || []
+
+  // compute totals
+  const totals = useMemo(() => {
+    const now = new Date()
+    const month = now.getMonth()
+    const year = now.getFullYear()
+
+    let totalBalance = 0
+    let monthIncome = 0
+    let monthExpense = 0
+
+    transactions.forEach((t: any) => {
+      const amt = Number(t.amount) || 0
+      const isIncome = t.type === 'INCOME'
+      totalBalance += isIncome ? amt : -amt
+
+      const d = t.date ? new Date(t.date) : new Date(t.createdAt)
+      if (d.getMonth() === month && d.getFullYear() === year) {
+        if (isIncome) monthIncome += amt
+        else monthExpense += amt
+      }
+    })
+
+    return {
+      totalBalance,
+      monthIncome,
+      monthExpense,
+    }
+  }, [transactions])
+
+  const newestFive = useMemo(() => {
+    return [...transactions]
+      .sort((a: any, b: any) => {
+        const da = a.date ? new Date(a.date).getTime() : new Date(a.createdAt).getTime()
+        const db = b.date ? new Date(b.date).getTime() : new Date(b.createdAt).getTime()
+        return db - da
+      })
+      .slice(0, 5)
+  }, [transactions])
+
+  // categories summary: count and total spent (expenses only)
+  const categoriesSummary = useMemo(() => {
+    const map: Record<string, { count: number; total: number; name?: string; color?: string }> = {}
+    transactions.forEach((t: any) => {
+      const catId = t.categoryId
+      if (!map[catId]) map[catId] = { count: 0, total: 0, name: '', color: '' }
+      map[catId].count += 1
+      if (t.type !== 'INCOME') map[catId].total += Number(t.amount) || 0
+    })
+
+    categories.forEach((c: any) => {
+      if (!map[c.id]) map[c.id] = { count: 0, total: 0, name: c.name, color: c.color }
+      else { map[c.id].name = c.name; map[c.id].color = c.color }
+    })
+
+    return Object.keys(map).map((k) => ({ id: k, ...map[k] }))
+  }, [transactions, categories])
+
   return (
     <Page>
       <div className="space-y-6">
@@ -16,9 +83,7 @@ export function IdeasPage() {
               </span>
               <p className="pl-10 text-xs font-medium text-gray-500">SALDO TOTAL</p>
             </div>
-            <p className="mt-3 text-3xl font-semibold text-gray-900">
-              R$ 12.847,32
-            </p>
+            <p className="mt-3 text-3xl font-semibold text-gray-900">{`R$ ${totals.totalBalance.toFixed(2)}`}</p>
           </div>
 
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -28,9 +93,7 @@ export function IdeasPage() {
               </span>
               <p className="pl-10 text-xs font-medium text-gray-500">RECEITAS DO MÊS</p>
             </div>
-            <p className="mt-3 text-3xl font-semibold text-gray-900">
-              R$ 4.250,00
-            </p>
+            <p className="mt-3 text-3xl font-semibold text-gray-900">{`R$ ${totals.monthIncome.toFixed(2)}`}</p>
           </div>
 
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -40,9 +103,7 @@ export function IdeasPage() {
               </span>
               <p className="pl-10 text-xs font-medium text-gray-500">DESPESAS DO MÊS</p>
             </div>
-            <p className="mt-3 text-3xl font-semibold text-gray-900">
-              R$ 2.180,45
-            </p>
+            <p className="mt-3 text-3xl font-semibold text-gray-900">{`R$ ${totals.monthExpense.toFixed(2)}`}</p>
           </div>
         </div>
 
@@ -52,15 +113,33 @@ export function IdeasPage() {
           <div className="rounded-xl border border-gray-200 bg-white p-0 shadow-sm">
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
               <h2 className="text-sm text-gray-500">Transações recentes</h2>
+              <Link to="/transactions" className="text-xs font-medium text-brand-base hover:underline">Ver todas</Link>
+            </div>
+
+            <div className="divide-y divide-gray-100">
+              {newestFive.length === 0 ? (
+                <div className="px-6 py-4 text-sm text-gray-500">Nenhuma transação registrada</div>
+              ) : (
+                newestFive.map((tx: any) => {
+                  const cat = categories.find((c: any) => c.id === tx.categoryId)
+                  const dateStr = new Date(tx.date || tx.createdAt).toLocaleDateString()
+                  const amountStr = (Number(tx.amount) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+                  return (
+                    <div key={tx.id} className="flex items-center justify-between px-6 py-3">
+                      <div>
+                        <div className="text-sm font-medium text-gray-800">{tx.description || '—'}</div>
+                        <div className="text-xs text-gray-400">{dateStr} • {cat?.name || 'Sem categoria'}</div>
+                      </div>
+                      <div className="text-sm font-semibold text-gray-800">R$ {amountStr}</div>
+                    </div>
+                  )
+                })
+              )}
             </div>
 
             <div className="border-t border-gray-100 px-6 py-4">
-              <Button
-                variant="ghost"
-                className="flex w-full items-center justify-center gap-2 text-xs text-brand-base"
-              >
-                <span className="text-base">+</span>
-                Nova transação
+              <Button asChild variant="ghost" className="flex w-full items-center justify-center gap-2 text-xs text-brand-base">
+                <Link to="/transactions"><span className="text-base">+</span> Nova transação</Link>
               </Button>
             </div>
           </div>
@@ -80,57 +159,19 @@ export function IdeasPage() {
             </div>
 
             <div className="divide-y divide-gray-100">
-              {[
-                {
-                  name: "Alimentação",
-                  color: "bg-blue-50 text-blue-600",
-                  items: "12 itens",
-                  total: "R$ 542,30",
-                },
-                {
-                  name: "Transporte",
-                  color: "bg-purple-50 text-purple-600",
-                  items: "8 itens",
-                  total: "R$ 385,50",
-                },
-                {
-                  name: "Mercado",
-                  color: "bg-orange-50 text-orange-600",
-                  items: "3 itens",
-                  total: "R$ 298,75",
-                },
-                {
-                  name: "Entretenimento",
-                  color: "bg-pink-50 text-pink-600",
-                  items: "4 itens",
-                  total: "R$ 186,20",
-                },
-                {
-                  name: "Utilidades",
-                  color: "bg-yellow-50 text-yellow-600",
-                  items: "7 itens",
-                  total: "R$ 245,80",
-                },
-              ].map((cat) => (
-                <div
-                  key={cat.name}
-                  className="flex items-center justify-between px-6 py-3"
-                >
-                  <div className="flex items-center gap-3">
-                    <span
-                      className={`rounded-full px-3 py-1 text-[11px] font-medium ${cat.color}`}
-                    >
-                      {cat.name}
-                    </span>
-                    <span className="text-[11px] text-gray-400">
-                      {cat.items}
-                    </span>
+              {categoriesSummary.length === 0 ? (
+                <div className="px-6 py-4 text-sm text-gray-500">Nenhuma categoria</div>
+              ) : (
+                categoriesSummary.sort((a, b) => b.total - a.total).map((cat) => (
+                  <div key={cat.id} className="flex items-center justify-between px-6 py-3">
+                    <div className="flex items-center gap-3">
+                      <span className={`rounded-full px-3 py-1 text-[11px] font-medium ${cat.color || 'bg-gray-100 text-gray-700'}`}>{cat.name || 'Sem nome'}</span>
+                      <span className="text-[11px] text-gray-400">{cat.count} itens</span>
+                    </div>
+                    <span className="text-sm font-semibold text-gray-800">R$ {(cat.total || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
                   </div>
-                  <span className="text-sm font-semibold text-gray-800">
-                    {cat.total}
-                  </span>
-                </div>
-              ))}
+                ))
+              )}
             </div>
           </div>
         </div>

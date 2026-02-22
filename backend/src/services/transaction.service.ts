@@ -11,6 +11,7 @@ export class TransactionService {
         amount: data.amount,
         type: data.type,
         description: data.description ?? '',
+        date: data.date ?? undefined,
         userId,
         categoryId: data.categoryId,
       },
@@ -23,7 +24,7 @@ export class TransactionService {
         userId,
       },
       orderBy: {
-        createdAt: 'desc',
+        date: 'desc',
       },
     })
   }
@@ -54,6 +55,7 @@ export class TransactionService {
         amount: data.amount ?? undefined,
         type: data.type ?? undefined,
         description: data.description ?? undefined,
+        date: data.date ?? undefined,
         categoryId: data.categoryId ?? undefined,
       },
     })

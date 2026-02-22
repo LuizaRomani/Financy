@@ -41,5 +41,8 @@ export class TransactionModel {
 
   @Field(() => GraphQLISODateTime)
   updatedAt!: Date
+
+  @Field(() => GraphQLISODateTime)
+  date!: Date
 }
 

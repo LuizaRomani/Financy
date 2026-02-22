@@ -1,5 +1,6 @@
 import { Field, InputType } from 'type-graphql'
 import { TransactionType } from '../../models/transaction.model'
+import { GraphQLISODateTime } from 'type-graphql'
 
 @InputType()
 export class CreateTransactionInput {
@@ -14,6 +15,9 @@ export class CreateTransactionInput {
 
   @Field(() => String)
   categoryId!: string
+
+  @Field(() => GraphQLISODateTime, { nullable: true })
+  date?: Date
 }
 
 @InputType()
@@ -29,4 +33,7 @@ export class UpdateTransactionInput {
 
   @Field(() => String, { nullable: true })
   categoryId?: string
+
+  @Field(() => GraphQLISODateTime, { nullable: true })
+  date?: Date
 }

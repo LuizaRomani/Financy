@@ -8,6 +8,7 @@ export const LIST_TRANSACTIONS = gql`
       type
       description
       categoryId
+      date
       userId
       createdAt
       updatedAt
@@ -23,6 +24,7 @@ export const GET_TRANSACTION = gql`
       type
       description
       categoryId
+      date
       userId
       createdAt
       updatedAt
