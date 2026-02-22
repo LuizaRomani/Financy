@@ -13,7 +13,9 @@ import { useMutation, useQuery } from "@apollo/client/react"
 import { CREATE_TRANSACTION } from "../../../lib/graphql/mutations/Transactions"
 import { LIST_TRANSACTIONS } from "../../../lib/graphql/queries/Transactions"
 import { LIST_CATEGORIES } from "../../../lib/graphql/queries/Categories"
+import { formatCurrency, parseCurrencyPtBr } from "../../../lib/utils"
 import { ArrowDownCircle, ArrowUpCircle } from "lucide-react"
+import { useEffect } from "react"
 
 interface NewTransactionProps {
     open: boolean
@@ -24,9 +26,14 @@ interface NewTransactionProps {
 export function NewTransactionDialog({ open, onOpenChange, onCreated }: NewTransactionProps) {
     const [description, setDescription] = useState("")
     const [amount, setAmount] = useState(0)
+    const [amountInput, setAmountInput] = useState("R$ 0,00")
     const [type, setType] = useState<"INCOME" | "EXPENSE">("EXPENSE")
     const [categoryId, setCategoryId] = useState<string>("")
     const [date, setDate] = useState<string>(new Date().toISOString().slice(0, 10))
+
+    useEffect(() => {
+        if (open) setAmountInput(formatCurrency(amount))
+    }, [open])
 
     const { data: categoriesData } = useQuery<any>(LIST_CATEGORIES)
     const categories = categoriesData?.listCategories || []
@@ -37,6 +44,7 @@ export function NewTransactionDialog({ open, onOpenChange, onCreated }: NewTrans
         onCompleted: () => {
             setDescription("")
             setAmount(0)
+            setAmountInput("R$ 0,00")
             setType("EXPENSE")
             setCategoryId("")
             setDate(new Date().toISOString().slice(0, 10))
@@ -112,7 +120,18 @@ export function NewTransactionDialog({ open, onOpenChange, onCreated }: NewTrans
 
                         <div>
                             <Label>Valor</Label>
-                            <Input type="number" step="0.01" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+                            <Input
+                                type="text"
+                                inputMode="decimal"
+                                placeholder="R$ 0,00"
+                                value={amountInput}
+                                onChange={(e) => {
+                                    const raw = e.target.value
+                                    setAmountInput(raw)
+                                    setAmount(parseCurrencyPtBr(raw))
+                                }}
+                                onBlur={() => setAmountInput(formatCurrency(amount))}
+                            />
                         </div>
                     </div>
                     <div>

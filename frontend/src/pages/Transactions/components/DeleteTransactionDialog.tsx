@@ -10,6 +10,7 @@ import { Button } from "../../../components/ui/button"
 import { useMutation } from "@apollo/client/react"
 import { DELETE_TRANSACTION } from "../../../lib/graphql/mutations/Transactions"
 import { LIST_TRANSACTIONS } from "../../../lib/graphql/queries/Transactions"
+import { formatCurrency } from "../../../lib/utils"
 
 interface DeleteTransactionProps {
   open: boolean
@@ -47,7 +48,7 @@ export function DeleteTransactionDialog({ open, onOpenChange, transaction, onDel
 
         <div className="mt-4">
           <p className="text-sm text-gray-700">{transaction?.description}</p>
-          <p className="text-xs text-gray-400 mt-2">Valor: {transaction?.amount}</p>
+          <p className="text-xs text-gray-400 mt-2">Valor: {formatCurrency(transaction?.amount)}</p>
         </div>
 
         <DialogFooter>

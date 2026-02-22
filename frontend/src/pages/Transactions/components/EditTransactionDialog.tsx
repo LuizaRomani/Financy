@@ -13,6 +13,7 @@ import { useMutation, useQuery } from "@apollo/client/react"
 import { UPDATE_TRANSACTION } from "../../../lib/graphql/mutations/Transactions"
 import { LIST_TRANSACTIONS } from "../../../lib/graphql/queries/Transactions"
 import { LIST_CATEGORIES } from "../../../lib/graphql/queries/Categories"
+import { formatCurrency, parseCurrencyPtBr } from "../../../lib/utils"
 import { ArrowDownCircle, ArrowUpCircle } from "lucide-react"
 
 interface EditTransactionProps {
@@ -25,14 +26,17 @@ interface EditTransactionProps {
 export function EditTransactionDialog({ open, onOpenChange, transaction, onUpdated }: EditTransactionProps) {
   const [description, setDescription] = useState("")
   const [amount, setAmount] = useState(0)
+  const [amountInput, setAmountInput] = useState("R$ 0,00")
   const [type, setType] = useState<"INCOME" | "EXPENSE">("EXPENSE")
   const [categoryId, setCategoryId] = useState<string>("")
   const [date, setDate] = useState<string>(new Date().toISOString().slice(0, 10))
 
   useEffect(() => {
     if (transaction) {
+      const amt = transaction.amount ?? 0
       setDescription(transaction.description || "")
-      setAmount(transaction.amount || 0)
+      setAmount(amt)
+      setAmountInput(formatCurrency(amt))
       setType(transaction.type || "EXPENSE")
       setCategoryId(transaction.categoryId || "")
       setDate(transaction.date ? new Date(transaction.date).toISOString().slice(0, 10) : new Date().toISOString().slice(0, 10))
@@ -114,7 +118,18 @@ export function EditTransactionDialog({ open, onOpenChange, transaction, onUpdat
           <div className="grid grid-cols-2 gap-3">
             <div>
               <Label>Valor</Label>
-              <Input type="number" step="0.01" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+              <Input
+                type="text"
+                inputMode="decimal"
+                placeholder="R$ 0,00"
+                value={amountInput}
+                onChange={(e) => {
+                  const raw = e.target.value
+                  setAmountInput(raw)
+                  setAmount(parseCurrencyPtBr(raw))
+                }}
+                onBlur={() => setAmountInput(formatCurrency(amount))}
+              />
             </div>
             <div>
               <Label>Categoria</Label>

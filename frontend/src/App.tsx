@@ -2,7 +2,7 @@ import { Navigate, Route, Routes } from "react-router-dom"
 import { Layout } from "@/components/Layout"
 import { Login } from "./pages/Auth/Login"
 import { Signup } from "./pages/Auth/Signup"
-import { IdeasPage } from "./pages/Dashboard"
+import { DashboardPage } from "./pages/Dashboard"
 import { TransactionsPage } from "./pages/Transactions"
 import { CategoriesPage } from "./pages/Categories"
 import { ProfilePage } from "./pages/Profile"
@@ -43,7 +43,7 @@ function App() {
           path="/"
           element={
             <ProtectedRoute>
-              <IdeasPage />
+              <DashboardPage />
             </ProtectedRoute>
           }
         />

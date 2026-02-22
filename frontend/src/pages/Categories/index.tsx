@@ -132,7 +132,11 @@ export function CategoriesPage() {
         {summaryCards.map((card) => {
           const isMost = card.label === "CATEGORIA MAIS UTILIZADA" && card.value && typeof card.value === "object"
           const IconComp: any = isMost ? (ICON_MAPPING[card.value.icon] || Tag) : card.icon
-          const iconColor = isMost ? (card.value.color || "") : ""
+          const iconColor = isMost
+            ? (card.value.color || "")
+            : card.label === "TOTAL DE TRANSAÇÕES"
+              ? "purple-base"
+              : ""
           const title = isMost ? `${card.value.name}` : card.value
           return (
             <div
@@ -141,7 +145,15 @@ export function CategoriesPage() {
             >
               <div className="flex items-center gap-4">
                 <div className="flex h-10 w-10 items-center justify-center rounded-lg text-lg">
-                  <IconComp className={`h-6 w-6 text-${iconColor}`} />
+                  <IconComp
+                    className={
+                      card.label === "TOTAL DE TRANSAÇÕES"
+                        ? "h-6 w-6 text-purple-base"
+                        : iconColor
+                          ? `h-6 w-6 text-${iconColor}`
+                          : "h-6 w-6"
+                    }
+                  />
                 </div>
                 <div className="space-y-1">
                   <p className="text-2xl font-semibold text-gray-900">{title ?? "-"}</p>

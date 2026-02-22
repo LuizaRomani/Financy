@@ -1,13 +1,33 @@
 import { Page } from "../../components/Page"
 import { Button } from "../../components/ui/button"
 import { Link } from "react-router-dom"
-import { Wallet, CircleArrowUp, CircleArrowDown, ChevronRight } from "lucide-react"
+import { Wallet, CircleArrowUp, CircleArrowDown, ChevronRight, ArrowUpCircle, ArrowDownCircle, BriefcaseBusiness, CarFront, HeartPulse, PiggyBank, ShoppingCart, Ticket, Archive, Utensils, PawPrint, House, Gift, Dumbbell, BookOpen, BaggageClaim, Mailbox, ReceiptText } from "lucide-react"
 import { useQuery } from "@apollo/client/react"
 import { LIST_TRANSACTIONS } from "../../lib/graphql/queries/Transactions"
 import { LIST_CATEGORIES } from "../../lib/graphql/queries/Categories"
 import { useMemo } from "react"
+import { formatCurrency } from "../../lib/utils"
 
-export function IdeasPage() {
+const ICON_MAPPING: Record<string, any> = {
+  briefcase: BriefcaseBusiness,
+  car: CarFront,
+  heart: HeartPulse,
+  piggy: PiggyBank,
+  shopping: ShoppingCart,
+  ticket: Ticket,
+  archive: Archive,
+  utensils: Utensils,
+  paw: PawPrint,
+  house: House,
+  gift: Gift,
+  dumbbell: Dumbbell,
+  book: BookOpen,
+  baggage: BaggageClaim,
+  mailbox: Mailbox,
+  receipt: ReceiptText,
+}
+
+export function DashboardPage() {
   const { data: txData } = useQuery<any>(LIST_TRANSACTIONS)
   const { data: catData } = useQuery<any>(LIST_CATEGORIES)
 
@@ -83,7 +103,7 @@ export function IdeasPage() {
               </span>
               <p className="pl-10 text-xs font-medium text-gray-500">SALDO TOTAL</p>
             </div>
-            <p className="mt-3 text-3xl font-semibold text-gray-900">{`R$ ${totals.totalBalance.toFixed(2)}`}</p>
+            <p className="mt-3 text-3xl font-semibold text-gray-900">{formatCurrency(totals.totalBalance)}</p>
           </div>
 
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -93,7 +113,7 @@ export function IdeasPage() {
               </span>
               <p className="pl-10 text-xs font-medium text-gray-500">RECEITAS DO MÊS</p>
             </div>
-            <p className="mt-3 text-3xl font-semibold text-gray-900">{`R$ ${totals.monthIncome.toFixed(2)}`}</p>
+            <p className="mt-3 text-3xl font-semibold text-gray-900">{formatCurrency(totals.monthIncome)}</p>
           </div>
 
           <div className="rounded-xl border border-gray-200 bg-white p-6 shadow-sm">
@@ -103,7 +123,7 @@ export function IdeasPage() {
               </span>
               <p className="pl-10 text-xs font-medium text-gray-500">DESPESAS DO MÊS</p>
             </div>
-            <p className="mt-3 text-3xl font-semibold text-gray-900">{`R$ ${totals.monthExpense.toFixed(2)}`}</p>
+            <p className="mt-3 text-3xl font-semibold text-gray-900">{formatCurrency(totals.monthExpense)}</p>
           </div>
         </div>
 
@@ -128,14 +148,45 @@ export function IdeasPage() {
                 newestFive.map((tx: any) => {
                   const cat = categories.find((c: any) => c.id === tx.categoryId)
                   const dateStr = new Date(tx.date || tx.createdAt).toLocaleDateString()
-                  const amountStr = (Number(tx.amount) || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })
+                  const isIncome = tx.type === 'INCOME'
+                  const CategoryIcon = cat?.icon ? ICON_MAPPING[cat.icon] : null
+                  const ArrowIcon = isIncome ? ArrowUpCircle : ArrowDownCircle
+                  const amountSign = isIncome ? '+' : '-'
+
                   return (
                     <div key={tx.id} className="flex items-center justify-between px-6 py-3">
-                      <div>
-                        <div className="text-sm font-medium text-gray-800">{tx.description || '—'}</div>
-                        <div className="text-xs text-gray-400">{dateStr} • {cat?.name || 'Sem categoria'}</div>
+
+                      {/* LEFT SIDE */}
+                      <div className="flex items-center gap-3 flex-1">
+                        {CategoryIcon && (
+                          <CategoryIcon className={`w-8 h-8 rounded-md p-2 ${cat?.color}`} />
+                        )}
+
+                        <div>
+                          <div className="text-sm font-medium text-gray-800">
+                            {tx.description || '—'}
+                          </div>
+                          <div className="text-xs text-gray-400">
+                            {dateStr}
+                          </div>
+                        </div>
                       </div>
-                      <div className="text-sm font-semibold text-gray-800">R$ {amountStr}</div>
+
+                      {/* MIDDLE - fixed width */}
+                      <div className="w-[180px] flex justify-center">
+                        <span className={`rounded-full px-3 py-1 text-[11px] font-medium ${cat?.color || 'bg-gray-100 text-gray-700' }`}>
+                          {cat?.name}
+                        </span>
+                      </div>
+
+                      {/* RIGHT - fixed width, locked right */}
+                      <div className="w-[140px] flex items-center justify-end gap-1">
+                        <span className="text-sm font-semibold">
+                          {amountSign} {formatCurrency(tx.amount)}
+                        </span>
+                        <ArrowIcon className={`w-4 h-4 ${isIncome ? 'text-brand-base' : 'text-red-base'}`} />
+                      </div>
+
                     </div>
                   )
                 })
@@ -173,7 +224,7 @@ export function IdeasPage() {
                       <span className={`rounded-full px-3 py-1 text-[11px] font-medium ${cat.color || 'bg-gray-100 text-gray-700'}`}>{cat.name || 'Sem nome'}</span>
                       <span className="text-[11px] text-gray-400">{cat.count} itens</span>
                     </div>
-                    <span className="text-sm font-semibold text-gray-800">R$ {(cat.total || 0).toLocaleString('pt-BR', { minimumFractionDigits: 2 })}</span>
+                    <span className="text-sm font-semibold text-gray-800">{formatCurrency(cat.total)}</span>
                   </div>
                 ))
               )}

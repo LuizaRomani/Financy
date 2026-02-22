@@ -8,7 +8,8 @@ import { LIST_CATEGORIES } from "../../lib/graphql/queries/Categories"
 import { NewTransactionDialog } from "./components/NewTransactionDialog"
 import { EditTransactionDialog } from "./components/EditTransactionDialog"
 import { DeleteTransactionDialog } from "./components/DeleteTransactionDialog"
-import { SquarePen, Trash } from "lucide-react"
+import { SquarePen, Trash, CircleArrowUp, CircleArrowDown } from "lucide-react"
+import { formatCurrency } from "../../lib/utils"
 
 export function TransactionsPage() {
   const { data: txData, loading: txLoading } = useQuery<any>(LIST_TRANSACTIONS)
@@ -133,10 +134,10 @@ export function TransactionsPage() {
           <thead className="bg-white">
             <tr>
               <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">DESCRIÇÃO</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">DATA</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">CATEGORIA</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">TIPO</th>
-              <th className="px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">VALOR</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">DATA</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">CATEGORIA</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">TIPO</th>
+              <th className="px-6 py-3 text-left text-xs font-semibold uppercase tracking-wide text-gray-500">VALOR</th>
               <th className="px-6 py-3 text-right text-xs font-semibold uppercase tracking-wide text-gray-500">AÇÕES</th>
             </tr>
           </thead>
@@ -146,25 +147,39 @@ export function TransactionsPage() {
             ) : filteredRows.length === 0 ? (
               <tr><td colSpan={6} className="px-6 py-4 text-sm text-gray-500">Nenhuma transação encontrada</td></tr>
             ) : (
-              filteredRows.map((tx: any) => (
-                <tr key={tx.id}>
-                  <td className="whitespace-nowrap px-6 py-3 text-sm text-gray-800">{tx.description || '—'}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-xs text-gray-500">{new Date(tx.date || tx.createdAt).toLocaleDateString()}</td>
-                  <td className="whitespace-nowrap px-4 py-3"><span className={`rounded-full px-3 py-1 text-[11px] font-medium ${tx.categoryColor}`}>{tx.categoryName}</span></td>
-                  <td className="whitespace-nowrap px-4 py-3"><span className={`text-xs font-medium ${tx.typeColor}`}>{tx.typeLabel}</span></td>
-                  <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-gray-800">R$ {Number(tx.amount).toFixed(2)}</td>
-                  <td className="whitespace-nowrap px-4 py-3 text-right text-xs text-gray-400">
-                    <div className="inline-flex gap-2">
-                      <button onClick={() => { setSelectedTx(tx); setDeleteOpen(true); }} className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50">
-                        <Trash className="h-4 w-4 text-red-base" />
-                      </button>
-                      <button onClick={() => { setSelectedTx(tx); setEditOpen(true); }} className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50">
-                        <SquarePen className="h-4 w-4" />
-                      </button>
-                    </div>
-                  </td>
-                </tr>
-              ))
+              filteredRows.map((tx: any) => {
+                const isIncome = tx.type === 'INCOME'
+                const ArrowIcon = isIncome ? CircleArrowUp : CircleArrowDown
+                const amountSign = isIncome ? '+' : '-'
+                return (
+                  <tr key={tx.id}>
+                    <td className="whitespace-nowrap px-6 py-3 text-sm text-gray-800">{tx.description || '—'}</td>
+                    <td className="whitespace-nowrap px-6 py-3 text-xs text-gray-500">{new Date(tx.date || tx.createdAt).toLocaleDateString()}</td>
+                    <td className="whitespace-nowrap px-6 py-3"><span className={`rounded-full px-3 py-1 text-[11px] font-medium ${tx.categoryColor}`}>{tx.categoryName}</span></td>
+                    <td className="whitespace-nowrap px-6 py-3">
+                      <div className="flex items-center gap-2">
+                        <ArrowIcon className={`w-4 h-4 ${isIncome ? 'text-brand-base' : 'text-red-base'}`} />
+                        <span className={`text-xs font-medium ${tx.typeColor}`}>{tx.typeLabel}</span>
+                      </div>
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-3">
+                      <span className={`text-sm font-semibold ${isIncome}`}>
+                        {amountSign} {formatCurrency(tx.amount)}
+                      </span>
+                    </td>
+                    <td className="whitespace-nowrap px-6 py-3 text-right text-xs text-gray-400">
+                      <div className="inline-flex gap-2">
+                        <button onClick={() => { setSelectedTx(tx); setDeleteOpen(true); }} className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50">
+                          <Trash className="h-4 w-4 text-red-base" />
+                        </button>
+                        <button onClick={() => { setSelectedTx(tx); setEditOpen(true); }} className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50">
+                          <SquarePen className="h-4 w-4" />
+                        </button>
+                      </div>
+                    </td>
+                  </tr>
+                )
+              })
             )}
           </tbody>
         </table>
