@@ -118,10 +118,10 @@ export function ProfilePage() {
 
         <Button
           variant="outline"
-          className="mt-4 w-full border-red-100 text-red-600 hover:bg-red-50 hover:text-red-600 "
+          className="mt-4 w-full border-gray-300 hover:bg-gray-200 hover:text-gray-700"
           onClick={handleLogout}
         >
-          <LogOut className="w-4 h-4" />
+          <LogOut className="w-4 h-4 text-red-600" />
           Sair da conta
         </Button>
       </div>

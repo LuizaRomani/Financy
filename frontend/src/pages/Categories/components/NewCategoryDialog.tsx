@@ -57,13 +57,13 @@ const ICON_LIST = [
 ]
 
 const COLORS = [
-    { id: "emerald", label: "bg-brand-base text-brand-base", bg: "bg-brand-base" },
-    { id: "blue", label: "bg-blue-base text-blue-base", bg: "bg-blue-base" },
-    { id: "purple", label: "bg-purple-base text-purple-base", bg: "bg-purple-base" },
-    { id: "pink", label: "bg-pink-base text-pink-base", bg: "bg-pink-base" },
-    { id: "red", label: "bg-red-base text-red-base", bg: "bg-red-base" },
-    { id: "orange", label: "bg-orange-base text-orange-base", bg: "bg-orange-base" },
-    { id: "yellow", label: "bg-yellow-base text-yellow-base", bg: "bg-yellow-base" },
+    { id: "emerald", label: "bg-green-light text-green-dark", bg: "bg-brand-base" },
+    { id: "blue", label: "bg-blue-light text-blue-dark", bg: "bg-blue-base" },
+    { id: "purple", label: "bg-purple-light text-purple-dark", bg: "bg-purple-base" },
+    { id: "pink", label: "bg-pink-light text-pink-dark", bg: "bg-pink-base" },
+    { id: "red", label: "bg-red-light text-red-dark", bg: "bg-red-base" },
+    { id: "orange", label: "bg-orange-light text-orange-dark", bg: "bg-orange-base" },
+    { id: "yellow", label: "bg-yellow-light text-yellow-dark", bg: "bg-yellow-base" },
 ]
 
 export function NewCategoryDialog({ open, onOpenChange, onCreated }: NewCategoryProps) {
@@ -164,9 +164,7 @@ export function NewCategoryDialog({ open, onOpenChange, onCreated }: NewCategory
                         </div>
                     </div>
                 </div>
-
                 <DialogFooter>
-
                     <Button className="w-full bg-brand-base hover:bg-brand-dark text-primary-foreground font-semibold rounded-lg py-2"
                         onClick={handleSubmit} disabled={loading}>
                         Salvar

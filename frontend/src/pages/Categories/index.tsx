@@ -24,8 +24,11 @@ import {
   BookOpen,
   BaggageClaim,
   Mailbox,
-  ReceiptText
+  ReceiptText,
+  Tag,
+  ArrowDownUp,
 } from "lucide-react"
+import { LIST_TRANSACTIONS } from "@/lib/graphql/queries/Transactions"
 
 const ICON_MAPPING: Record<string, any> = {
   briefcase: BriefcaseBusiness,
@@ -46,36 +49,61 @@ const ICON_MAPPING: Record<string, any> = {
   receipt: ReceiptText,
 }
 
-const COLORS = [
-  "bg-emerald-50 text-emerald-600",
-  "bg-blue-50 text-blue-600",
-  "bg-purple-50 text-purple-600",
-  "bg-pink-50 text-pink-600",
-  "bg-red-50 text-red-500",
-  "bg-orange-50 text-orange-600",
-  "bg-yellow-50 text-yellow-600",
-]
-
 export function CategoriesPage() {
-  // Removed static mock data — categories will be fetched from GraphQL
-  const summaryCards = [
-    { label: "TOTAL DE CATEGORIAS", value: "0", icon: "" },
-    { label: "TOTAL DE TRANSAÇÕES", value: "0", icon: "" },
-    { label: "CATEGORIA MAIS UTILIZADA", value: "-", icon: "", highlight: false },
-  ]
+  const { data: txData } = useQuery<{ listTransactions: any[] }>(LIST_TRANSACTIONS)
 
-  const categories: any[] = []
-
-  const [openNew, setOpenNew] = useState(false)
-  const [openEdit, setOpenEdit] = useState(false)
-  const [openDelete, setOpenDelete] = useState(false)
-  const [selectedCategory, setSelectedCategory] = useState<any | null>(null)
+  // categories and transactions summary (computed after queries)
+  const totalTransactions = (txData?.listTransactions ?? []).length
 
   const { data, loading, refetch } = useQuery<{ listCategories: any[] }>(
     LIST_CATEGORIES
   )
 
   const cats = data?.listCategories ?? []
+
+  const totalCategories = cats.length
+
+  // helper to normalize category id values to string
+  const getCatId = (c: any) => {
+    if (!c && c !== 0) return ""
+    if (typeof c === "string") return c
+    if (typeof c === "number") return String(c)
+    return c?.id ?? c?._id ?? ""
+  }
+
+  // build a simple map of categoryId -> count of transactions
+  const categoryCounts: Record<string, number> = {}
+  txData?.listTransactions?.forEach((t: any) => {
+    const rawCatId = t.categoryId ?? t.category
+    const id = getCatId(rawCatId)
+    if (!id) return
+    categoryCounts[String(id)] = (categoryCounts[String(id)] || 0) + 1
+  })
+
+  let mostUsedCategory: any = null
+  if (Object.keys(categoryCounts).length > 0) {
+    const bestId = Object.entries(categoryCounts).sort((a, b) => b[1] - a[1])[0][0]
+    const bestCat = cats.find((c: any) => getCatId(c) === bestId)
+    const bestName = bestCat?.name || bestId
+    mostUsedCategory = {
+      id: bestId,
+      name: bestName,
+      count: categoryCounts[bestId],
+      icon: bestCat?.icon,
+      color: bestCat?.color,
+    }
+  }
+
+  const summaryCards = [
+    { label: "TOTAL DE CATEGORIAS", value: String(totalCategories), icon: Tag},
+    { label: "TOTAL DE TRANSAÇÕES", value: String(totalTransactions), icon: ArrowDownUp},
+    { label: "CATEGORIA MAIS UTILIZADA", value: mostUsedCategory, icon: '' },
+  ]
+
+  const [openNew, setOpenNew] = useState(false)
+  const [openEdit, setOpenEdit] = useState(false)
+  const [openDelete, setOpenDelete] = useState(false)
+  const [selectedCategory, setSelectedCategory] = useState<any | null>(null)
 
   const handleEdit = (cat: any) => {
     setSelectedCategory(cat)
@@ -101,20 +129,28 @@ export function CategoriesPage() {
 
       {/* Summary cards */}
       <div className="mb-8 grid gap-4 lg:grid-cols-3">
-        {summaryCards.map((card) => (
-          <div
-            key={card.label}
-            className={`flex items-center justify-between rounded-xl border border-gray-200 bg-white px-6 py-5 shadow-sm ${card.highlight ? "bg-emerald-50/60 border-emerald-100" : ""}`}
-          >
-            <div className="flex items-center gap-4">
-              <div className="flex h-10 w-10 items-center justify-center rounded-lg bg-gray-50 text-lg">{card.icon}</div>
-              <div className="space-y-1">
-                <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">{card.label}</p>
-                <p className="text-xl font-semibold text-gray-900">{card.value}</p>
+        {summaryCards.map((card) => {
+          const isMost = card.label === "CATEGORIA MAIS UTILIZADA" && card.value && typeof card.value === "object"
+          const IconComp: any = isMost ? (ICON_MAPPING[card.value.icon] || Tag) : card.icon
+          const iconColor = isMost ? (card.value.color || "") : ""
+          const title = isMost ? `${card.value.name}` : card.value
+          return (
+            <div
+              key={card.label}
+              className="flex items-center justify-between rounded-xl border border-gray-200 bg-white px-6 py-5 shadow-sm"
+            >
+              <div className="flex items-center gap-4">
+                <div className="flex h-10 w-10 items-center justify-center rounded-lg text-lg">
+                  <IconComp className={`h-6 w-6 text-${iconColor}`} />
+                </div>
+                <div className="space-y-1">
+                  <p className="text-2xl font-semibold text-gray-900">{title ?? "-"}</p>
+                  <p className="text-xs font-medium text-gray-500 uppercase tracking-wide">{card.label}</p>
+                </div>
               </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
 
       {/* Categories grid */}
@@ -123,25 +159,52 @@ export function CategoriesPage() {
         {!loading && cats.map((cat) => {
           const IconComponent = ICON_MAPPING[cat.icon] || Utensils
           const categoryColor = cat.color || "bg-emerald-50 text-emerald-600"
+          const catId = getCatId(cat)
           return (
-            <div key={cat.id} className="flex h-full flex-col justify-between rounded-xl border border-gray-200 bg-white p-4 shadow-sm">
-              <div className="mb-4 flex items-start justify-between gap-2">
-                <div className="space-y-1">
-                  <h2 className="text-sm font-semibold text-gray-900">{cat.name}</h2>
-                  <p className="text-xs text-gray-500">{cat.description}</p>
-                </div>
+            <div key={cat.id} className="flex h-full flex-col justify-between rounded-xl border border-gray-200 bg-white p-6 py-6 shadow-sm">
+
+              {/* TOP */}
+              <div className="flex items-start justify-between">
+                <IconComponent
+                  className={`h-10 w-10 rounded-md py-3 ${categoryColor}`}
+                />
+
                 <div className="flex items-center gap-2 text-xs text-gray-400">
-                  <button onClick={() => handleDelete(cat)} className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50"><Trash className="h-4 w-4 text-red-base"/></button>
-                  <button onClick={() => handleEdit(cat)} className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50"><SquarePen className="h-4 w-4"/></button>
+                  <button
+                    onClick={() => handleDelete(cat)}
+                    className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50"
+                  >
+                    <Trash className="h-4 w-4 text-red-base" />
+                  </button>
+                  <button
+                    onClick={() => handleEdit(cat)}
+                    className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50"
+                  >
+                    <SquarePen className="h-4 w-4" />
+                  </button>
                 </div>
               </div>
-              <div className="flex items-center justify-between">
-                <span className={`rounded-full px-3 py-1 text-[11px] font-medium flex items-center gap-2 ${categoryColor}`}>
-                  <IconComponent className="h-3 w-3" />
+
+              {/* MIDDLE */}
+              <div className="mt-4 space-y-1">
+                <h2 className="text-md font-semibold text-gray-900">
+                  {cat.name}
+                </h2>
+                <p className="text-sm text-gray-500">
+                  {cat.description}
+                </p>
+              </div>
+
+              {/* BOTTOM */}
+              <div className="mt-4 flex items-center justify-between">
+                <span className={`rounded-full px-3 py-1 text-[11px] font-medium ${categoryColor}`}>
                   {cat.name}
                 </span>
-                <span className="text-[11px] text-gray-400">{new Date(cat.createdAt).toLocaleDateString()}</span>
+                <span className="text-[11px] text-gray-400">
+                  {categoryCounts[catId] ?? 0} itens
+                </span>
               </div>
+
             </div>
           )
         })}
