@@ -49,6 +49,8 @@ model Category {
   id          String   @id @default(uuid())
   name        String
   description String?
+  icon        String?  @default("utensils")
+  color       String?  @default("bg-brand-base text-brand-base")
   createdAt   DateTime @default(now())
   updatedAt   DateTime @updatedAt
 

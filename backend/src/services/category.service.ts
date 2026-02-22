@@ -9,6 +9,9 @@ export class CategoryService {
     return prismaClient.category.create({
       data: {
         name: data.name,
+        description: data.description ?? undefined,
+        icon: data.icon ?? 'utensils',
+        color: data.color ?? 'bg-brand-base text-brand-base',
         userId,
       },
     })
@@ -49,6 +52,9 @@ export class CategoryService {
       where: { id },
       data: {
         name: data.name ?? undefined,
+        description: data.description ?? undefined,
+        icon: data.icon ?? undefined,
+        color: data.color ?? undefined,
       },
     })
   }

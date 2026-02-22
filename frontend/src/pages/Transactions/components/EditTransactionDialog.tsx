@@ -1,0 +1,125 @@
+import { useEffect, useState } from "react"
+import {
+  Dialog,
+  DialogContent,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "../../../components/ui/dialog"
+import { Input } from "../../../components/ui/input"
+import { Label } from "../../../components/ui/label"
+import { Button } from "../../../components/ui/button"
+import { useMutation, useQuery } from "@apollo/client/react"
+import { UPDATE_TRANSACTION } from "../../../lib/graphql/mutations/Transactions"
+import { LIST_TRANSACTIONS } from "../../../lib/graphql/queries/Transactions"
+import { LIST_CATEGORIES } from "../../../lib/graphql/queries/Categories"
+
+interface EditTransactionProps {
+  open: boolean
+  onOpenChange: (open: boolean) => void
+  transaction: any | null
+  onUpdated?: () => void
+}
+
+export function EditTransactionDialog({ open, onOpenChange, transaction, onUpdated }: EditTransactionProps) {
+  const [description, setDescription] = useState("")
+  const [amount, setAmount] = useState(0)
+  const [type, setType] = useState<"INCOME" | "EXPENSE">("EXPENSE")
+  const [categoryId, setCategoryId] = useState<string>("")
+
+  useEffect(() => {
+    if (transaction) {
+      setDescription(transaction.description || "")
+      setAmount(transaction.amount || 0)
+      setType(transaction.type || "EXPENSE")
+      setCategoryId(transaction.categoryId || "")
+    }
+  }, [transaction])
+
+  const { data: categoriesData } = useQuery<any>(LIST_CATEGORIES)
+  const categories = categoriesData?.listCategories || []
+
+  const [updateTransaction, { loading }] = useMutation(UPDATE_TRANSACTION, {
+    refetchQueries: [LIST_TRANSACTIONS],
+    awaitRefetchQueries: true,
+    onCompleted: () => {
+      onOpenChange(false)
+      onUpdated?.()
+    },
+  })
+
+  const handleSubmit = async () => {
+    if (!transaction) return
+    await updateTransaction({
+      variables: {
+        id: transaction.id,
+        data: {
+          amount: Number(amount),
+          type,
+          description: description.trim() || null,
+          categoryId,
+        },
+      },
+    })
+  }
+
+  return (
+    <Dialog open={open} onOpenChange={onOpenChange}>
+      <DialogContent className="max-w-md">
+        <DialogHeader className="text-sm text-gray-500">
+          <DialogTitle className="text-gray-800">Editar transação</DialogTitle>
+          Atualize os dados da transação
+        </DialogHeader>
+
+        <div className="space-y-4">
+          <div>
+            <Label>Tipo</Label>
+            <div className="mt-2 flex gap-2">
+              <button
+                type="button"
+                onClick={() => setType("EXPENSE")}
+                className={`flex-1 h-10 rounded-md border ${type === "EXPENSE" ? 'border-emerald-600 bg-emerald-50' : 'border-gray-200 bg-white'}`}
+              >
+                Despesa
+              </button>
+              <button
+                type="button"
+                onClick={() => setType("INCOME")}
+                className={`flex-1 h-10 rounded-md border ${type === "INCOME" ? 'border-emerald-600 bg-emerald-50' : 'border-gray-200 bg-white'}`}
+              >
+                Receita
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <Label>Descrição</Label>
+            <Input value={description} onChange={(e) => setDescription(e.target.value)} placeholder="Descrição" />
+          </div>
+
+          <div className="grid grid-cols-2 gap-3">
+            <div>
+              <Label>Valor</Label>
+              <Input type="number" step="0.01" value={amount} onChange={(e) => setAmount(Number(e.target.value))} />
+            </div>
+            <div>
+              <Label>Categoria</Label>
+              <select className="h-10 w-full rounded-md border border-gray-200 bg-white px-3 text-sm" value={categoryId} onChange={(e) => setCategoryId(e.target.value)}>
+                <option value="">Selecione</option>
+                {categories.map((c: any) => (
+                  <option key={c.id} value={c.id}>{c.name}</option>
+                ))}
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <DialogFooter>
+          <Button className="w-full bg-brand-base hover:bg-brand-dark text-primary-foreground font-semibold rounded-lg py-2" onClick={handleSubmit} disabled={loading}>
+            Salvar
+          </Button>
+        </DialogFooter>
+      </DialogContent>
+    </Dialog>
+  )
+}
