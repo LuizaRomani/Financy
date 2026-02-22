@@ -5,7 +5,8 @@ import { Wallet, CircleArrowUp, CircleArrowDown, ChevronRight, ArrowUpCircle, Ar
 import { useQuery } from "@apollo/client/react"
 import { LIST_TRANSACTIONS } from "../../lib/graphql/queries/Transactions"
 import { LIST_CATEGORIES } from "../../lib/graphql/queries/Categories"
-import { useMemo } from "react"
+import { useMemo, useState } from "react"
+import { NewTransactionDialog } from "../Transactions/components/NewTransactionDialog"
 import { formatCurrency } from "../../lib/utils"
 
 const ICON_MAPPING: Record<string, any> = {
@@ -28,13 +29,13 @@ const ICON_MAPPING: Record<string, any> = {
 }
 
 export function DashboardPage() {
+  const [newOpen, setNewOpen] = useState(false)
   const { data: txData } = useQuery<any>(LIST_TRANSACTIONS)
   const { data: catData } = useQuery<any>(LIST_CATEGORIES)
 
   const transactions = txData?.listTransactions || []
   const categories = catData?.listCategories || []
 
-  // compute totals
   const totals = useMemo(() => {
     const now = new Date()
     const month = now.getMonth()
@@ -172,14 +173,14 @@ export function DashboardPage() {
                         </div>
                       </div>
 
-                      {/* MIDDLE - fixed width */}
+                      {/* MIDDLE */}
                       <div className="w-[180px] flex justify-center">
                         <span className={`rounded-full px-3 py-1 text-[11px] font-medium ${cat?.color || 'bg-gray-100 text-gray-700' }`}>
                           {cat?.name}
                         </span>
                       </div>
 
-                      {/* RIGHT - fixed width, locked right */}
+                      {/* RIGHT */}
                       <div className="w-[140px] flex items-center justify-end gap-1">
                         <span className="text-sm font-semibold">
                           {amountSign} {formatCurrency(tx.amount)}
@@ -194,8 +195,8 @@ export function DashboardPage() {
             </div>
 
             <div className="border-t border-gray-100 px-6 py-4">
-              <Button asChild variant="ghost" className="flex w-full items-center justify-center gap-2 text-xs text-brand-base">
-                <Link to="/transactions"><span className="text-base">+</span> Nova transação</Link>
+              <Button variant="ghost" className="flex w-full items-center justify-center gap-2 text-xs text-brand-base" onClick={() => setNewOpen(true)}>
+                <span className="text-base">+</span> Nova transação
               </Button>
             </div>
           </div>
@@ -232,6 +233,7 @@ export function DashboardPage() {
           </div>
         </div>
       </div>
+      <NewTransactionDialog open={newOpen} onOpenChange={setNewOpen} />
     </Page>
   )
 }

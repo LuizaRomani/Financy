@@ -31,7 +31,6 @@ export function ProfilePage() {
   const [updateUser] = useMutation(UPDATE_USER, {
     onCompleted: (res: any) => {
       const updated = res.updateUser
-      // update auth store
       useAuthStore.setState({ user: { ...useAuthStore.getState().user, name: updated.name, updatedAt: updated.updatedAt } })
       toast.success('Alterações salvas com sucesso!')
     },

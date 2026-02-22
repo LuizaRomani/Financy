@@ -7,7 +7,7 @@ import {
 import { TransactionService } from '../services/transaction.service'
 import { GqlUser } from '../graphql/decorators/user.decorator'
 import { IsAuth } from '../middlewares/auth.middleware'
-import { UserModel } from '../models/user.model'
+import type { UserModel } from '../models/user.model'
 
 @Resolver(() => TransactionModel)
 @UseMiddleware(IsAuth)

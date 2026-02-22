@@ -34,7 +34,7 @@ export function TransactionsPage() {
         ...t,
         categoryName: cat?.name || "-",
         categoryColor: cat?.color || "bg-gray-100 text-gray-700",
-        typeLabel: t.type === "INCOME" ? "Entrada" : "Despesa",
+        typeLabel: t.type === "INCOME" ? "Entrada" : "Saída",
         typeColor: t.type === "INCOME" ? "text-emerald-600" : "text-red-600",
       }
     })
@@ -53,22 +53,18 @@ export function TransactionsPage() {
 
   const filteredRows = useMemo(() => {
     return txRows.filter((tx: any) => {
-      // search
       if (search.trim()) {
         const q = search.trim().toLowerCase()
         if (!((tx.description || '').toLowerCase().includes(q))) return false
       }
 
-      // type
       if (filterType !== 'todos') {
         if (filterType === 'entrada' && tx.type !== 'INCOME') return false
         if (filterType === 'saida' && tx.type !== 'EXPENSE') return false
       }
 
-      // category
       if (filterCategory !== 'todas' && tx.categoryId !== filterCategory) return false
 
-      // period
       if (filterPeriod !== 'all') {
         const [m, y] = filterPeriod.split('-').map(Number)
         const d = tx.date ? new Date(tx.date) : new Date(tx.createdAt)
@@ -91,7 +87,7 @@ export function TransactionsPage() {
         </Button>
       </div>
 
-      {/* Filtros (kept simple) */}
+      {/* Filtros */}
       <div className="mb-8 grid gap-4 md:grid-cols-[2fr,1fr,1fr,1fr] bg-white p-6 rounded-lg border border-gray-200">
         <div>
           <label className="mb-1 block text-xs font-medium text-gray-600">Buscar</label>

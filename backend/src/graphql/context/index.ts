@@ -1,5 +1,5 @@
-import { ExpressContextFunctionArgument } from '@as-integrations/express5'
-import { JwtPayload, verifyJwt } from '../../utils/jwt'
+import type { ExpressContextFunctionArgument } from '@as-integrations/express5'
+import { type JwtPayload, verifyJwt } from '../../utils/jwt'
 
 export type GraphqlContext = {
   user: string | undefined

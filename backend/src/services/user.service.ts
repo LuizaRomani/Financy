@@ -1,5 +1,5 @@
 import { prismaClient } from '../../prisma/prisma'
-import { CreateUserInput, UpdateUserInput } from '../dtos/input/user.input'
+import type { CreateUserInput, UpdateUserInput } from '../dtos/input/user.input'
 
 export class UserService {
   async createUser(data: CreateUserInput) {

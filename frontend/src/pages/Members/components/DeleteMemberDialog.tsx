@@ -7,7 +7,7 @@ import {
   DialogHeader,
   DialogTitle,
 } from "../../../components/ui/dialog"
-import { User } from "../../../types"
+import type { User } from "../../../types"
 import { DELETE_USER } from "../../../lib/graphql/mutations/Members"
 import { LIST_MEMBERS } from "../../../lib/graphql/queries/Members"
 

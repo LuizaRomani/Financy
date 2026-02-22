@@ -7,7 +7,7 @@ import {
 import { CategoryService } from '../services/category.service'
 import { GqlUser } from '../graphql/decorators/user.decorator'
 import { IsAuth } from '../middlewares/auth.middleware'
-import { UserModel } from '../models/user.model'
+import type { UserModel } from '../models/user.model'
 
 @Resolver(() => CategoryModel)
 @UseMiddleware(IsAuth)

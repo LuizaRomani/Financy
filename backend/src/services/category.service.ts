@@ -1,5 +1,5 @@
 import { prismaClient } from '../../prisma/prisma'
-import {
+import type {
   CreateCategoryInput,
   UpdateCategoryInput,
 } from '../dtos/input/category.input'

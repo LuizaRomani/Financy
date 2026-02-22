@@ -47,7 +47,6 @@ function App() {
             </ProtectedRoute>
           }
         />
-        {/* Placeholder routes for future pages */}
         <Route
           path="/transactions"
           element={

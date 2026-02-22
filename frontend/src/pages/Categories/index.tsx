@@ -1,6 +1,6 @@
 import { Page } from "../../components/Page"
 import { Button } from "../../components/ui/button"
-import { SquarePen, Trash } from "lucide-react"
+import { Brackets, SquarePen, Trash } from "lucide-react"
 import { useState } from "react"
 import { useQuery } from "@apollo/client/react"
 import { LIST_CATEGORIES } from "../../lib/graphql/queries/Categories"
@@ -52,7 +52,6 @@ const ICON_MAPPING: Record<string, any> = {
 export function CategoriesPage() {
   const { data: txData } = useQuery<{ listTransactions: any[] }>(LIST_TRANSACTIONS)
 
-  // categories and transactions summary (computed after queries)
   const totalTransactions = (txData?.listTransactions ?? []).length
 
   const { data, loading, refetch } = useQuery<{ listCategories: any[] }>(
@@ -63,7 +62,6 @@ export function CategoriesPage() {
 
   const totalCategories = cats.length
 
-  // helper to normalize category id values to string
   const getCatId = (c: any) => {
     if (!c && c !== 0) return ""
     if (typeof c === "string") return c
@@ -71,7 +69,6 @@ export function CategoriesPage() {
     return c?.id ?? c?._id ?? ""
   }
 
-  // build a simple map of categoryId -> count of transactions
   const categoryCounts: Record<string, number> = {}
   txData?.listTransactions?.forEach((t: any) => {
     const rawCatId = t.categoryId ?? t.category
@@ -97,7 +94,7 @@ export function CategoriesPage() {
   const summaryCards = [
     { label: "TOTAL DE CATEGORIAS", value: String(totalCategories), icon: Tag},
     { label: "TOTAL DE TRANSAÇÕES", value: String(totalTransactions), icon: ArrowDownUp},
-    { label: "CATEGORIA MAIS UTILIZADA", value: mostUsedCategory, icon: '' },
+    { label: "CATEGORIA MAIS UTILIZADA", value: mostUsedCategory, icon: Brackets },
   ]
 
   const [openNew, setOpenNew] = useState(false)

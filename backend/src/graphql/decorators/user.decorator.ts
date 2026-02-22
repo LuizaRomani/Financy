@@ -1,6 +1,6 @@
-import { createParameterDecorator, ResolverData } from 'type-graphql'
-import { GraphqlContext } from '../context'
-import { UserModel } from '../../models/user.model'
+import { createParameterDecorator, type ResolverData } from 'type-graphql'
+import type { GraphqlContext } from '../context'
+import type { UserModel } from '../../models/user.model'
 import { prismaClient } from '../../../prisma/prisma'
 
 export const GqlUser = () => {

@@ -3,7 +3,7 @@ import { UserModel } from '../models/user.model'
 import { UserService } from '../services/user.service'
 import { IsAuth } from '../middlewares/auth.middleware'
 import { CreateUserInput, UpdateUserInput } from '../dtos/input/user.input'
-import { GraphqlContext } from '../graphql/context'
+import type { GraphqlContext } from '../graphql/context'
 
 @Resolver(() => UserModel)
 @UseMiddleware(IsAuth)

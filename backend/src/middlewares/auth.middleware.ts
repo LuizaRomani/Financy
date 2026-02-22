@@ -1,5 +1,5 @@
-import { MiddlewareFn } from 'type-graphql'
-import { GraphqlContext } from '../graphql/context'
+import type { MiddlewareFn } from 'type-graphql'
+import type { GraphqlContext } from '../graphql/context'
 
 export const IsAuth: MiddlewareFn<GraphqlContext> = async (
   { context },

@@ -1,5 +1,5 @@
 import { prismaClient } from '../../prisma/prisma'
-import {
+import type {
   CreateTransactionInput,
   UpdateTransactionInput,
 } from '../dtos/input/transaction.input'

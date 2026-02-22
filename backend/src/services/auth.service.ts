@@ -1,6 +1,6 @@
-import { UserModel } from '../models/user.model'
+import type { UserModel } from '../models/user.model'
 import { prismaClient } from '../../prisma/prisma'
-import { LoginInput, RegisterInput } from '../dtos/input/auth.input'
+import type { LoginInput, RegisterInput } from '../dtos/input/auth.input'
 import { comparePassword, hashPassword } from '../utils/hash'
 import { signJwt } from '../utils/jwt'
 
