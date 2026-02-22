@@ -13,6 +13,7 @@ import { useMutation, useQuery } from "@apollo/client/react"
 import { CREATE_TRANSACTION } from "../../../lib/graphql/mutations/Transactions"
 import { LIST_TRANSACTIONS } from "../../../lib/graphql/queries/Transactions"
 import { LIST_CATEGORIES } from "../../../lib/graphql/queries/Categories"
+import { ArrowDownCircle, ArrowUpCircle } from "lucide-react"
 
 interface NewTransactionProps {
     open: boolean
@@ -69,21 +70,31 @@ export function NewTransactionDialog({ open, onOpenChange, onCreated }: NewTrans
 
                 <div className="space-y-4">
                     <div>
-                        <Label>Tipo</Label>
                         <div className="mt-2 flex gap-2">
                             <button
                                 type="button"
                                 onClick={() => setType("EXPENSE")}
-                                className={`flex-1 h-10 rounded-md border ${type === "EXPENSE" ? 'border-emerald-600 bg-emerald-50' : 'border-gray-200 bg-white'}`}
+                                className={`flex-1 h-10 rounded-md border flex items-center justify-center gap-2 transition
+        ${type === "EXPENSE"
+                                        ? "border-red-base"
+                                        : "border-gray-200 bg-white hover:bg-gray-50"
+                                    }`}
                             >
-                                Despesa
+                                <ArrowDownCircle className="w-4 h-4 text-red-base" />
+                                <span>Despesa</span>
                             </button>
+
                             <button
                                 type="button"
                                 onClick={() => setType("INCOME")}
-                                className={`flex-1 h-10 rounded-md border ${type === "INCOME" ? 'border-emerald-600 bg-emerald-50' : 'border-gray-200 bg-white'}`}
+                                className={`flex-1 h-10 rounded-md border flex items-center justify-center gap-2 transition
+        ${type === "INCOME"
+                                        ? "border-brand-base"
+                                        : "border-gray-200 bg-white hover:bg-gray-50"
+                                    }`}
                             >
-                                Receita
+                                <ArrowUpCircle className="w-4 h-4 text-brand-base" />
+                                <span>Receita</span>
                             </button>
                         </div>
                     </div>

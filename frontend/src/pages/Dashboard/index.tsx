@@ -113,7 +113,12 @@ export function IdeasPage() {
           <div className="rounded-xl border border-gray-200 bg-white p-0 shadow-sm">
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
               <h2 className="text-sm text-gray-500">Transações recentes</h2>
-              <Link to="/transactions" className="text-xs font-medium text-brand-base hover:underline">Ver todas</Link>
+              <button className="text-xs font-medium text-brand-base hover:underline">
+                <Link to="/transactions" className="inline-flex items-center justify-center gap-2">
+                  Ver todas
+                  <ChevronRight className="w-4 text-brand-base" />
+                </Link>
+              </button>
             </div>
 
             <div className="divide-y divide-gray-100">
@@ -145,7 +150,7 @@ export function IdeasPage() {
           </div>
 
           {/* Categories summary */}
-          <div className="rounded-xl border border-gray-200 bg-white p-0 shadow-sm">
+          <div className="rounded-xl border border-gray-200 bg-white p-0 shadow-sm h-fit">
             <div className="flex items-center justify-between border-b border-gray-100 px-6 py-4">
               <h2 className="text-sm text-gray-500">
                 CATEGORIAS
@@ -160,7 +165,7 @@ export function IdeasPage() {
 
             <div className="divide-y divide-gray-100">
               {categoriesSummary.length === 0 ? (
-                <div className="px-6 py-4 text-sm text-gray-500">Nenhuma categoria</div>
+                <div className="px-4 py-4 text-sm text-gray-500">Nenhuma categoria</div>
               ) : (
                 categoriesSummary.sort((a, b) => b.total - a.total).map((cat) => (
                   <div key={cat.id} className="flex items-center justify-between px-6 py-3">

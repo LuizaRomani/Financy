@@ -8,6 +8,7 @@ import { LIST_CATEGORIES } from "../../lib/graphql/queries/Categories"
 import { NewTransactionDialog } from "./components/NewTransactionDialog"
 import { EditTransactionDialog } from "./components/EditTransactionDialog"
 import { DeleteTransactionDialog } from "./components/DeleteTransactionDialog"
+import { SquarePen, Trash } from "lucide-react"
 
 export function TransactionsPage() {
   const { data: txData, loading: txLoading } = useQuery<any>(LIST_TRANSACTIONS)
@@ -154,8 +155,12 @@ export function TransactionsPage() {
                   <td className="whitespace-nowrap px-4 py-3 text-sm font-semibold text-gray-800">R$ {Number(tx.amount).toFixed(2)}</td>
                   <td className="whitespace-nowrap px-4 py-3 text-right text-xs text-gray-400">
                     <div className="inline-flex gap-2">
-                      <button onClick={() => { setSelectedTx(tx); setEditOpen(true); }} className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50">✏️</button>
-                      <button onClick={() => { setSelectedTx(tx); setDeleteOpen(true); }} className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50">🗑</button>
+                      <button onClick={() => { setSelectedTx(tx); setDeleteOpen(true); }} className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50">
+                        <Trash className="h-4 w-4 text-red-base" />
+                      </button>
+                      <button onClick={() => { setSelectedTx(tx); setEditOpen(true); }} className="rounded border border-gray-200 px-2 py-1 hover:bg-gray-50">
+                        <SquarePen className="h-4 w-4" />
+                      </button>
                     </div>
                   </td>
                 </tr>
@@ -164,11 +169,11 @@ export function TransactionsPage() {
           </tbody>
         </table>
 
-        <div className="mt-4 flex items-center justify-between text-xs text-gray-500 bg-white px-4 py-3">
+        <div className="mt-1 flex items-center justify-between text-xs text-gray-500 bg-white px-4 py-3">
           <span>1 a {filteredRows.length} | {filteredRows.length} resultados</span>
           <div className="flex items-center gap-1">
             <button className="h-7 w-7 rounded border border-gray-200 text-gray-500 hover:bg-gray-50">{"<"}</button>
-            <button className="h-7 w-7 rounded bg-emerald-600 text-white">1</button>
+            <button className="h-7 w-7 rounded bg-brand-base text-white">1</button>
             <button className="h-7 w-7 rounded border border-gray-200 text-gray-600 hover:bg-gray-50">2</button>
             <button className="h-7 w-7 rounded border border-gray-200 text-gray-600 hover:bg-gray-50">3</button>
             <button className="h-7 w-7 rounded border border-gray-200 text-gray-500 hover:bg-gray-50">{">"}</button>
